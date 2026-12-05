@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TenantFlow prototype – Nimbus AI (fictional)</title>
+<style>
+  :root{--ink:#1d2433;--muted:#5d6678;--line:#dfe3ea;--bg:#f5f7fa;--card:#fff;--brand:#3b5bdb;--brand-soft:#e8edff;--ok:#2b8a3e;--ok-soft:#e6f4ea;--err:#c92a2a;--err-soft:#fdecec;--warn:#b7791f;--warn-soft:#fff4e0}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.45}
+  .banner{background:#1d2433;color:#fff;font-size:13px;padding:8px 16px;text-align:center}
+  .layout{display:flex;min-height:calc(100vh - 36px)}
+  nav{width:250px;background:#fff;border-right:1px solid var(--line);padding:16px 0;flex-shrink:0}
+  nav h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 20px 6px}
+  nav a{display:block;padding:7px 20px;color:var(--ink);text-decoration:none;font-size:14px;cursor:pointer;border-left:3px solid transparent}
+  nav a:hover{background:var(--bg)}
+  nav a.active{border-left-color:var(--brand);background:var(--brand-soft);font-weight:600}
+  .logo{font-weight:700;font-size:18px;padding:0 20px 8px}
+  .logo span{color:var(--brand)}
+  main{flex:1;padding:32px 40px;max-width:980px}
+  .screen{display:none}.screen.on{display:block}
+  h1{font-size:24px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 24px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px;margin-bottom:16px}
+  label{display:block;font-weight:600;font-size:13px;margin:14px 0 6px}
+  input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .btn{display:inline-block;background:var(--brand);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;margin-top:18px}
+  .btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.ok{background:var(--ok)}
+  .msg{border-radius:8px;padding:12px 14px;margin-top:16px;font-size:14px;display:none}
+  .msg.on{display:block}
+  .msg.ok{background:var(--ok-soft);color:var(--ok)}
+  .msg.err{background:var(--err-soft);color:var(--err)}
+  .msg.warn{background:var(--warn-soft);color:var(--warn)}
+  .steps{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+  .step{padding:6px 12px;border-radius:20px;font-size:13px;background:#fff;border:1px solid var(--line);color:var(--muted)}
+  .step.done{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+  .step.cur{background:var(--brand);color:#fff;border-color:transparent}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600}
+  .pill.g{background:var(--ok-soft);color:var(--ok)}.pill.y{background:var(--warn-soft);color:var(--warn)}.pill.r{background:var(--err-soft);color:var(--err)}.pill.b{background:var(--brand-soft);color:var(--brand)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+  .kpi b{display:block;font-size:26px}
+  .kpi span{color:var(--muted);font-size:13px}
+  .check li{margin:6px 0}
+  .signin{max-width:400px;margin:20px auto;text-align:center}
+  .signin .card{text-align:left}
+  .conn{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .conn .card{margin:0}
+  .consent{max-width:460px;border:2px dashed var(--line);border-radius:12px;padding:20px;background:#fff;margin-top:12px;display:none}
+  .consent.on{display:block}
+  .note{font-size:12px;color:var(--muted);margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+  .toggles{margin-top:14px;font-size:13px;color:var(--muted)}
+  .toggles a{color:var(--brand);cursor:pointer;margin-right:12px;text-decoration:underline}
+  .otp{display:flex;gap:8px;justify-content:center;margin-top:8px}
+  .otp input{width:44px;text-align:center;font-size:20px}
+</style>
+</head>
+<body>
+<div class="banner">Portfolio prototype · Nimbus AI and TenantFlow are fictional · All data is invented</div>
+<div class="layout">
+<nav>
+  <div class="logo">Nimbus<span>AI</span></div>
+  <h3>Platform Admin</h3>
+  <a data-s="s1" class="active">1. Create a tenant</a>
+  <h3>Tenant Admin</h3>
+  <a data-s="s2">2. Setup wizard</a>
+  <a data-s="s3">3. Connect &amp; test SSO</a>
+  <a data-s="s4">4. Invite users &amp; guests</a>
+  <a data-s="s5">5. Connectors (configure)</a>
+  <a data-s="s6">6. Tenant Admin home</a>
+  <h3>End user &amp; guest</h3>
+  <a data-s="s7">7. Sign in (and errors)</a>
+  <a data-s="s8">8. Guest sign-in code</a>
+  <a data-s="s9">9. Connect my tools (consent)</a>
+</nav>
+<main>
+
+<!-- 1 -->
+<section class="screen on" id="s1">
+  <h1>Create a tenant</h1>
+  <p class="sub">Platform Admin · Story TF-1</p>
+  <div class="card">
+    <div class="row">
+      <div><label>Company name</label><input id="t-name" value="Logistics Co"></div>
+      <div><label>Region (data stored here)</label><select><option>Middle East</option><option>Europe</option><option>United States</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>Plan</label><select><option>Business</option><option>Enterprise</option></select></div>
+      <div><label>First Tenant Admin email</label><input id="t-email" value="omar@logisticsco.example"></div>
+    </div>
+    <button class="btn" onclick="createTenant()">Create tenant</button>
+    <div class="toggles">Try: <a onclick="document.getElementById('t-name').value='Harbor Retail';createTenant()">a name that already exists</a><a onclick="document.getElementById('t-email').value='omar@';createTenant()">an invalid email</a></div>
+    <div class="msg" id="m1"></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="screen" id="s2">
+  <h1>Set up Logistics Co</h1>
+  <p class="sub">Tenant Admin · Stories TF-3, TF-4, TF-5</p>
+  <div class="steps" id="wsteps"></div>
+  <div class="card" id="wbody"></div>
+</section>
+
+<!-- 3 -->
+<section class="screen" id="s3">
+  <h1>Connect your company sign-in</h1>
+  <p class="sub">Tenant Admin · Story TF-7 · Rule: SSO can only be switched on after a successful test</p>
+  <div class="card">
+    <label>Protocol</label><select><option>OIDC</option><option>SAML 2.0</option></select>
+    <label>Identity provider URL</label><input value="https://login.logisticsco.example">
+    <label>Client ID</label><input value="nimbus-ai-prod">
+    <button class="btn sec" onclick="ssoTest(true)">Test connection</button>
+    <button class="btn" id="sso-on" onclick="ssoOn()" style="opacity:.4">Switch SSO on</button>
+    <div class="toggles">Try: <a onclick="ssoTest(false)">a test that fails</a></div>
+    <div class="msg" id="m3"></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="screen" id="s4">
+  <h1>Invite people</h1>
+  <p class="sub">Tenant Admin · Stories TF-14, TF-15, TF-17 · Rule: guests need an end date (max 180 days)</p>
+  <div class="card">
+    <div class="row">
+      <div><label>Email</label><input id="i-email" value="lena@logisticsco.example"></div>
+      <div><label>Access type</label><select id="i-type" onchange="document.getElementById('i-end').style.display=this.value==='Guest'?'block':'none'"><option>Member</option><option>Admin</option><option>Guest</option></select></div>
+    </div>
+    <div id="i-end" style="display:none"><label>Access ends on (required for guests)</label><input id="i-date" type="date"></div>
+    <button class="btn" onclick="invite()">Send invitation</button>
+    <button class="btn sec" onclick="show('m4','ok','CSV checked: 50 valid rows, 3 errors (row 7: invalid email, rows 12 and 31: unknown role). 50 invitations ready to send. Download error file.')">Upload CSV</button>
+    <div class="msg" id="m4"></div>
+  </div>
+  <div class="card">
+    <table><tr><th>Person</th><th>Type</th><th>Status</th><th>Access ends</th></tr>
+    <tbody id="people">
+      <tr><td>omar@logisticsco.example</td><td>Admin</td><td><span class="pill g">Active</span></td><td>–</td></tr>
+      <tr><td>daniel@consult.example</td><td>Guest</td><td><span class="pill r">Expired</span></td><td>30 Nov 2026 <a style="color:var(--brand);cursor:pointer;margin-left:8px" onclick="this.closest('tr').innerHTML='<td>daniel@consult.example</td><td>Guest</td><td><span class=&quot;pill g&quot;>Active</span></td><td>31 Mar 2027</td>'">Reactivate</a></td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="screen" id="s5">
+  <h1>Connectors for Logistics Co</h1>
+  <p class="sub">Tenant Admin · Story TF-22 · Layer 2 of 3: the platform enables, you configure, each user consents</p>
+  <div class="conn">
+    <div class="card"><b>CRM</b> <span class="pill b">REST API</span><p class="sub" style="margin:6px 0">Accounts, contacts, open deals</p>
+      <label>Status</label><select onchange="show('m5','ok','CRM is now '+this.value.toLowerCase()+' for your company. Users who connected earlier have been notified.')"><option>On</option><option>Off</option></select>
+      <label>Maximum permission</label><select><option>Read-only</option><option disabled>Read and write (coming in R2)</option></select></div>
+    <div class="card"><b>File storage</b> <span class="pill b">MCP</span><p class="sub" style="margin:6px 0">Search and read documents</p>
+      <label>Status</label><select onchange="show('m5','ok','File storage is now '+this.value.toLowerCase()+' for your company.')"><option>Off</option><option>On</option></select>
+      <label>Maximum permission</label><select><option>Read-only</option></select></div>
+  </div>
+  <div class="msg" id="m5"></div>
+</section>
+
+<!-- 6 -->
+<section class="screen" id="s6">
+  <h1>Good afternoon, Omar</h1>
+  <p class="sub">Tenant Admin home · Story TF-28 · Uses only data the platform already records</p>
+  <div class="kpis">
+    <div class="kpi"><b>5 / 6</b><span>Setup steps done</span></div>
+    <div class="kpi"><b>412</b><span>Active users, last 30 days</span></div>
+    <div class="kpi"><b>38</b><span>Pending invitations</span></div>
+    <div class="kpi"><b>1</b><span>Connector in use</span></div>
+  </div>
+  <div class="card"><b>Setup checklist</b>
+    <ul class="check">
+      <li>✅ Company profile</li><li>✅ Branding</li><li>✅ Data retention: 180 days</li><li>✅ AI model</li><li>✅ Company sign-in (SSO)</li>
+      <li>⬜ Turn on a second connector · <a style="color:var(--brand);cursor:pointer" onclick="go('s5')">Go to connectors</a></li>
+    </ul></div>
+  <div class="card"><b>Recent admin activity</b>
+    <table><tr><th>When</th><th>Who</th><th>What</th></tr>
+    <tr><td>Today 14:02</td><td>Omar</td><td>Reactivated guest daniel@consult.example</td></tr>
+    <tr><td>Today 11:40</td><td>Omar</td><td>Turned CRM connector on (read-only)</td></tr>
+    <tr><td>Yesterday</td><td>Omar</td><td>Invited 50 users by CSV</td></tr></table></div>
+</section>
+
+<!-- 7 -->
+<section class="screen" id="s7">
+  <div class="signin">
+    <h1>Sign in to Nimbus AI</h1>
+    <p class="sub">End user · Stories TF-8, TF-9, TF-19</p>
+    <div class="card">
+      <label>Work email</label><input id="si-email" value="lena@logisticsco.example">
+      <button class="btn" style="width:100%" onclick="signin()">Continue</button>
+      <div class="msg" id="m7"></div>
+    </div>
+    <div class="toggles">Try: <a onclick="document.getElementById('si-email').value='sam@unknown.example';signin()">unknown company</a><a onclick="show('m7','err','Sign-in didn\'t work. Contact your IT team and share code REF-48213.')">SSO error</a><a onclick="show('m7','ok','You belong to 2 organisations. Choose one: ▸ Logistics Co (last used) ▸ Harbor Retail')">member of two organisations</a></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="screen" id="s8">
+  <div class="signin">
+    <h1>Enter your code</h1>
+    <p class="sub">Guest · Stories TF-10, TF-11, TF-17</p>
+    <div class="card" style="text-align:center">
+      <p>We sent a 6-digit code to <b>daniel@consult.example</b>. It is valid for 10 minutes.</p>
+      <div class="otp"><input maxlength="1" value="4"><input maxlength="1" value="8"><input maxlength="1" value="2"><input maxlength="1" value="1"><input maxlength="1" value="9"><input maxlength="1" value="0"></div>
+      <button class="btn" style="width:100%" onclick="show('m8','ok','Signed in as guest. You can see: Project Falcon workspace. Access ends 31 Mar 2027.')">Sign in</button>
+      <div class="msg" id="m8"></div>
+    </div>
+    <div class="toggles">Try: <a onclick="show('m8','err','This code has expired. Send a new code.')">expired code</a><a onclick="show('m8','err','Too many attempts. Code sign-in is locked for 15 minutes. We have emailed you.')">5 wrong codes</a><a onclick="show('m8','warn','Your access ended on 30 Nov 2026. Ask your contact at Logistics Co to renew it.')">access expired</a></div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="screen" id="s9">
+  <h1>My connections</h1>
+  <p class="sub">End user · Stories TF-23, TF-25, TF-26 · Layer 3 of 3: you choose what to connect</p>
+  <div class="card">
+    <table><tr><th>Tool</th><th>Access</th><th>Status</th><th></th></tr>
+    <tr><td>CRM</td><td>Read-only</td><td id="crm-st"><span class="pill y">Not connected</span></td><td id="crm-act"><a style="color:var(--brand);cursor:pointer" onclick="document.getElementById('consent').classList.add('on')">Connect</a></td></tr>
+    <tr><td>File storage</td><td>Read-only</td><td><span class="pill r">Turned off by your admin</span></td><td></td></tr>
+    </table>
+    <div class="consent" id="consent">
+      <p style="margin-top:0"><b>CRM (external consent screen)</b></p>
+      <p><b>Nimbus AI</b> would like to:</p>
+      <ul><li>Read your accounts and contacts</li><li>Read your open deals</li></ul>
+      <p class="sub" style="margin:0">It will not be able to change or delete anything. You can disconnect at any time.</p>
+      <button class="btn ok" onclick="connectCrm()">Allow</button> <button class="btn sec" onclick="document.getElementById('consent').classList.remove('on');show('m9','warn','Connection cancelled. Nothing was connected.')">Cancel</button>
+    </div>
+    <div class="toggles">Try: <a onclick="document.getElementById('crm-st').innerHTML='<span class=&quot;pill y&quot;>Needs reconnecting</span>';show('m9','warn','Your CRM connection stopped working (permission removed in the CRM). Reconnect to let the assistant use it again.')">consent revoked in the CRM</a></div>
+    <div class="msg" id="m9"></div>
+  </div>
+</section>
+
+<p class="note">TenantFlow portfolio prototype. Story IDs refer to <code>docs/product/5-user-stories.md</code>. Grey "Try" links show error and edge-case states.</p>
+</main>
+</div>
+<script>
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.dataset.s===id));window.scrollTo(0,0)}
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>go(a.dataset.s));
+function show(id,type,text){const m=document.getElementById(id);m.className='msg on '+type;m.textContent=text}
+function createTenant(){const n=document.getElementById('t-name').value.trim(),e=document.getElementById('t-email').value.trim();
+ if(n.toLowerCase()==='harbor retail')return show('m1','err','A tenant with this name already exists.');
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return show('m1','err','Enter a valid email for the Tenant Admin.');
+ show('m1','ok','Tenant "'+n+'" created. An invitation was sent to '+e+' (valid for 7 days).')}
+const W=['Company profile','Branding','Data retention','AI model','Sign-in','Invite users'];let ws=0;
+function wizard(){document.getElementById('wsteps').innerHTML=W.map((w,i)=>'<span class="step '+(i<ws?'done':i===ws?'cur':'')+'">'+(i<ws?'✓ ':'')+w+'</span>').join('');
+ const b={0:'<label>Legal company name</label><input value="Logistics Co LLC"><label>Industry</label><select><option>Logistics</option></select>',
+ 1:'<label>Logo (PNG or SVG, max 1 MB)</label><input type="file"><label>Brand colour</label><input value="#0B7285">',
+ 2:'<label>Keep conversation data for (30–365 days)</label><input id="ret" type="number" value="180"><div class="msg" id="mret"></div>',
+ 3:'<label>Default AI model</label><select><option>Balanced (recommended)</option><option>Fast</option><option>Most capable</option></select>',
+ 4:'<p>Company sign-in is set up on its own screen so you can test it first.</p><a class="btn sec" onclick="go(\'s3\')">Open sign-in setup</a>',
+ 5:'<p>Invite people one by one or upload a CSV.</p><a class="btn sec" onclick="go(\'s4\')">Open invitations</a>'}[ws]||'<p><b>Setup complete.</b> You can change any of these later in Settings.</p>';
+ document.getElementById('wbody').innerHTML=b+(ws<6?'<div><button class="btn sec" '+(ws===0?'disabled style="opacity:.4"':'')+' onclick="ws--;wizard()">Back</button> <button class="btn" onclick="next()">'+(ws===5?'Finish':'Save and continue')+'</button></div>':'')}
+function next(){if(ws===2){const v=+document.getElementById('ret').value;if(v<30||v>365)return show('mret','err','Choose between 30 and 365 days.')}ws++;wizard()}
+wizard();
+let ssoOk=false;
+function ssoTest(ok){ssoOk=ok;document.getElementById('sso-on').style.opacity=ok?1:.4;
+ ok?show('m3','ok','Connection successful. Test user signed in and returned. You can now switch SSO on.'):show('m3','err','Test failed: the identity provider\'s signing certificate has expired. Upload a new certificate and test again.')}
+function ssoOn(){ssoOk?show('m3','ok','SSO is on. Employees with @logisticsco.example emails now sign in with their company login.'):show('m3','warn','Run a successful test before switching SSO on.')}
+function invite(){const t=document.getElementById('i-type').value,e=document.getElementById('i-email').value,d=document.getElementById('i-date').value;
+ if(e==='omar@logisticsco.example')return show('m4','warn','This person already has access.');
+ if(t==='Guest'){if(!d)return show('m4','err','Guests need an access end date.');if((new Date(d)-new Date())/864e5>180)return show('m4','err','Guest access can be at most 180 days.')}
+ document.getElementById('people').insertAdjacentHTML('beforeend','<tr><td>'+e.replace(/</g,'')+'</td><td>'+t+'</td><td><span class="pill y">Invited</span></td><td>'+(t==='Guest'?d:'–')+'</td></tr>');
+ show('m4','ok','Invitation sent to '+e+'.')}
+function signin(){const e=document.getElementById('si-email').value;
+ e.endsWith('@logisticsco.example')?show('m7','ok','Redirecting to Logistics Co sign-in… Signed in. Welcome, Lena.'):show('m7','err','We couldn\'t find your organisation. Check your email or contact your admin.')}
+function connectCrm(){document.getElementById('consent').classList.remove('on');document.getElementById('crm-st').innerHTML='<span class="pill g">Connected</span>';
+ document.getElementById('crm-act').innerHTML='<a style="color:var(--err);cursor:pointer" onclick="document.getElementById(\'crm-st\').innerHTML=\'<span class=&quot;pill y&quot;>Not connected</span>\';show(\'m9\',\'ok\',\'Disconnected. Your CRM access was removed.\')">Disconnect</a>';
+ show('m9','ok','CRM connected (read-only). The assistant can now look up your accounts and deals.')}
+</script>
+</body>
+</html>
